@@ -359,7 +359,9 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "ChristmasDay01 ChristmasDay02 ChristmasDay03 ChristmasDay04 ChristmasDay05 ChristmasDay06 ChristmasDay07 ChristmasDay08 ChristmasDay09 ChristmasDay10 ChristmasDay11 ChristmasDay12 ChristmasDay13 ChristmasDay14 ChristmasDay15 ChristmasDay16 ChristmasDay17 ChristmasDay18 ChristmasDay19 ChristmasDay20 ChristmasDay21 ChristmasDay22 ChristmasDay23 ChristmasDay24 ChristmasDay25";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -538,7 +540,9 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "ChristmasDay01 ChristmasDay02 ChristmasDay03 ChristmasDay04 ChristmasDay05 ChristmasDay06 ChristmasDay07 ChristmasDay08 ChristmasDay09 ChristmasDay10 ChristmasDay11 ChristmasDay12 ChristmasDay13 ChristmasDay14 ChristmasDay15 ChristmasDay16 ChristmasDay17 ChristmasDay18 ChristmasDay19 ChristmasDay20 ChristmasDay21 ChristmasDay22 ChristmasDay23 ChristmasDay24 ChristmasDay25";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -560,7 +564,9 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "ChristmasDay01 ChristmasDay02 ChristmasDay03 ChristmasDay04 ChristmasDay05 ChristmasDay06 ChristmasDay07 ChristmasDay08 ChristmasDay09 ChristmasDay10 ChristmasDay11 ChristmasDay12 ChristmasDay13 ChristmasDay14 ChristmasDay15 ChristmasDay16 ChristmasDay17 ChristmasDay18 ChristmasDay19 ChristmasDay20 ChristmasDay21 ChristmasDay22 ChristmasDay23 ChristmasDay24 ChristmasDay25";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;

@@ -9,6 +9,8 @@ and cross-platform behavior in mind.
 - `lib/tree_season.dart`: local-date ornament progression, tree palette, and Christmas star policy.
 - `lib/christmas_season_day.dart`: shared display phase clamped to the fixed 2026 event window.
 - `lib/christmas_ornament.dart`: code-native dot sprites and palette for five Christmas ornament designs.
+- `lib/seasonal_app_identity.dart`: actual-date icon phase and countdown caption for the fixed event.
+- `lib/seasonal_app_icon_controller.dart`: iOS icon synchronization on foreground dates and app resume.
 - `lib/birthday_scene.dart`, `lib/particle_character.dart`: birthday image sampling and particle rendering.
 - `lib/birthday_hearts.dart`: dotted heart outlines behind birthday characters.
 - `lib/birthday_glyphs.dart`: embedded Noto Sans JP-derived birthday lettering.
@@ -110,3 +112,15 @@ do not refresh an installed app. Rebuild and reinstall when checking fresh launc
 - Only show replay and pause/resume controls. Do not add on-screen date navigation,
   calendar buttons, or a date/test label in debug or release builds.
   Preview the birthday with `flutter run --dart-define=CHRISTMAS_PREVIEW_DATE=2026-12-05`.
+- iOS Home Screen name is fixed as `Christmas Tree`. There is no supported iOS API
+  to change the installed display name each day; show the countdown within icon
+  artwork instead. Before the event, use the primary monochrome bare-tree icon
+  with D-24. December 1–25 selects ChristmasDay01–ChristmasDay25 using the actual
+  device date, never the debug preview. Grow ornaments in stable positions; the
+  final icon includes a star and Christmas-colored `merry christmas!`. Keep the
+  final identity on every later date, including 2027 January 1 and December 1/5/6.
+  Refresh only in foreground/on resume; do not promise updates while the app is
+  closed. Use the public alternate-icon API and retain its system alert. Configure
+  all iPhone/iPad alternate catalog names in Xcode build settings and verify the
+  compiled CFBundleIcons entries. Do not edit Info.plist at runtime or use private
+  APIs to rename apps, hide confirmation, or force background icon changes.

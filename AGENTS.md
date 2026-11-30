@@ -12,7 +12,7 @@ and cross-platform behavior in mind.
 - `lib/birthday_scene.dart`, `lib/particle_character.dart`: birthday image sampling and particle rendering.
 - `lib/birthday_hearts.dart`: dotted heart outlines behind birthday characters.
 - `lib/birthday_glyphs.dart`: embedded Noto Sans JP-derived birthday lettering.
-- `lib/scene_date_controller.dart`: local calendar refresh and debug date navigation.
+- `lib/scene_date_controller.dart`: local calendar refresh and optional debug date preview.
 - `lib/christmas_countdown_date.dart`: device-local December 1–25 countdown dates.
 - `lib/christmas_countdown.dart`: seasonal particle text, local-clock refresh, and replay.
 - `lib/particle_countdown_text.dart`: dot-letter geometry and particle gathering.
@@ -107,7 +107,6 @@ do not refresh an installed app. Rebuild and reinstall when checking fresh launc
 - The optional CHRISTMAS_PREVIEW_DATE dart define is debug-only. Announce its
   preview date through semantics and identify it when sharing screenshots.
   Release builds always follow the real device clock.
-- Debug controls `<` and `>` move one local calendar day, show the selected date
-  and a test marker, and replay the scene and text. The calendar button restores
-  the device date; never change the device clock. These controls are debug-only.
+- Only show replay and pause/resume controls. Do not add on-screen date navigation,
+  calendar buttons, or a date/test label in debug or release builds.
   Preview the birthday with `flutter run --dart-define=CHRISTMAS_PREVIEW_DATE=2026-12-05`.

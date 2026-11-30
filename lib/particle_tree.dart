@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -16,12 +15,10 @@ class ParticleTreePage extends StatefulWidget {
     super.key,
     this.previewDate,
     this.now = DateTime.now,
-    this.showDateControls = kDebugMode,
   });
 
   final DateTime? previewDate;
   final DateTime Function() now;
-  final bool showDateControls;
 
   @override
   State<ParticleTreePage> createState() => _ParticleTreePageState();
@@ -89,16 +86,6 @@ class _ParticleTreePageState extends State<ParticleTreePage>
       _lastElapsed = null;
     }
     setState(() {});
-  }
-
-  void _shiftDate(int offset) {
-    _dates.shiftDay(offset);
-    _replay();
-  }
-
-  void _useDeviceDate() {
-    _dates.useDeviceDate();
-    _replay();
   }
 
   void _onTick(Duration elapsed) {
@@ -210,118 +197,27 @@ class _ParticleTreePageState extends State<ParticleTreePage>
             Positioned(
               left: 16,
               right: 16,
-              bottom: widget.showDateControls
-                  ? math.max(12.0, MediaQuery.paddingOf(context).bottom + 8)
-                  : math.max(52.0, MediaQuery.paddingOf(context).bottom + 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+              bottom: math.max(52.0, MediaQuery.paddingOf(context).bottom + 16),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 12,
                 children: [
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      OutlinedButton(
-                        style: buttonStyle,
-                        onPressed: _replay,
-                        child: const Text('다시 보기'),
-                      ),
-                      OutlinedButton(
-                        style: buttonStyle,
-                        onPressed: _togglePaused,
-                        child: Text(_paused ? '재생' : '일시정지'),
-                      ),
-                    ],
+                  OutlinedButton(
+                    style: buttonStyle,
+                    onPressed: _replay,
+                    child: const Text('다시 보기'),
                   ),
-                  if (widget.showDateControls) ...[
-                    const SizedBox(height: 8),
-                    _DateControls(
-                      date: _dates.date,
-                      isTesting: _dates.isTesting,
-                      onPrevious: () => _shiftDate(-1),
-                      onNext: () => _shiftDate(1),
-                      onToday: _useDeviceDate,
-                    ),
-                  ],
+                  OutlinedButton(
+                    style: buttonStyle,
+                    onPressed: _togglePaused,
+                    child: Text(_paused ? '재생' : '일시정지'),
+                  ),
                 ],
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _DateControls extends StatelessWidget {
-  const _DateControls({
-    required this.date,
-    required this.isTesting,
-    required this.onPrevious,
-    required this.onNext,
-    required this.onToday,
-  });
-
-  final DateTime date;
-  final bool isTesting;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
-  final VoidCallback onToday;
-
-  @override
-  Widget build(BuildContext context) {
-    final formatted = '${date.year.toString().padLeft(4, '0')}.'
-        '${date.month.toString().padLeft(2, '0')}.'
-        '${date.day.toString().padLeft(2, '0')}';
-    const color = Color(0xffc8e5e4);
-
-    return SizedBox(
-      height: 44,
-      child: Row(
-        children: [
-          IconButton(
-            key: const ValueKey('previous-date'),
-            tooltip: '이전 날짜',
-            color: color,
-            onPressed: onPrevious,
-            icon: const Icon(Icons.chevron_left),
-          ),
-          Expanded(
-            child: Semantics(
-              liveRegion: true,
-              label: '${isTesting ? '테스트' : '단말'} 날짜, '
-                  '${date.year}년 ${date.month}월 ${date.day}일',
-              child: ExcludeSemantics(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    '$formatted · ${isTesting ? '테스트' : '단말 날짜'}',
-                    key: const ValueKey('scene-date-label'),
-                    style: const TextStyle(
-                      color: Color(0xff9db8ba),
-                      fontSize: 12,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          IconButton(
-            key: const ValueKey('next-date'),
-            tooltip: '다음 날짜',
-            color: color,
-            onPressed: onNext,
-            icon: const Icon(Icons.chevron_right),
-          ),
-          IconButton(
-            key: const ValueKey('device-date'),
-            tooltip: '단말 날짜로 돌아가기',
-            color: color,
-            onPressed: onToday,
-            icon: const Icon(Icons.today_outlined, size: 20),
-          ),
-        ],
       ),
     );
   }

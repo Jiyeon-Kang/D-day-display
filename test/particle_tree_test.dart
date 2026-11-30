@@ -118,52 +118,45 @@ void main() {
     expect(clock.value, greaterThan(pausedTime));
   });
 
-  testWidgets(
-      'date arrows select birthday scenes and today restores the device',
+  testWidgets('device dates switch between the birthday and tree scenes',
       (tester) async {
+    var now = DateTime(2026, 12, 4, 10);
     addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
     await tester.pumpWidget(
       MaterialApp(
         home: ParticleTreePage(
-          now: () => DateTime(2026, 12, 4, 10),
-          showDateControls: true,
+          now: () => now,
         ),
       ),
     );
     await tester.pump();
 
     expect(find.byType(BirthdayScene), findsNothing);
-    expect(find.text('2026.12.04 · 단말 날짜'), findsOneWidget);
     expect(forestPainter(tester).season.ornamentCount, 6);
     expect(forestPainter(tester).season.useClassicColors, isFalse);
 
-    await tester.tap(find.byKey(const ValueKey('next-date')));
-    await tester.pump();
+    now = DateTime(2026, 12, 5);
+    await tester.pump(const Duration(seconds: 31));
     expect(find.byType(BirthdayScene), findsOneWidget);
-    expect(find.text('2026.12.05 · 테스트'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('next-date')));
-    await tester.pump();
+    now = DateTime(2026, 12, 6);
+    await tester.pump(const Duration(seconds: 31));
     expect(find.byType(BirthdayScene), findsOneWidget);
-    expect(find.text('2026.12.06 · 테스트'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('next-date')));
-    await tester.pump();
+    now = DateTime(2026, 12, 7);
+    await tester.pump(const Duration(seconds: 31));
     expect(find.byType(BirthdayScene), findsNothing);
-    expect(find.text('2026.12.07 · 테스트'), findsOneWidget);
     expect(forestPainter(tester).season.ornamentCount, 10);
     expect(forestPainter(tester).season.useClassicColors, isTrue);
     expect(forestPainter(tester).season.showStar, isFalse);
 
-    await tester.tap(find.byKey(const ValueKey('previous-date')));
-    await tester.pump();
+    now = DateTime(2026, 12, 6);
+    await tester.pump(const Duration(seconds: 31));
     expect(find.byType(BirthdayScene), findsOneWidget);
-    expect(find.text('2026.12.06 · 테스트'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('device-date')));
-    await tester.pump();
+    now = DateTime(2026, 12, 4);
+    await tester.pump(const Duration(seconds: 31));
     expect(find.byType(BirthdayScene), findsNothing);
-    expect(find.text('2026.12.04 · 단말 날짜'), findsOneWidget);
     expect(find.text('일시정지'), findsOneWidget);
   });
 
@@ -172,7 +165,7 @@ void main() {
     var now = DateTime(2026, 11, 30, 23, 59, 59);
     addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
     await tester.pumpWidget(MaterialApp(
-      home: ParticleTreePage(now: () => now, showDateControls: true),
+      home: ParticleTreePage(now: () => now),
     ));
     for (var frame = 0; frame < 220; frame++) {
       await tester.pump(const Duration(milliseconds: 16));
@@ -183,13 +176,11 @@ void main() {
     expect(firstDay.season.ornamentCount, 1);
     expect(firstDay.season.useClassicColors, isFalse);
     expect(firstDay.season.showStar, isFalse);
-    expect(find.text('2026.11.30 · 단말 날짜'), findsOneWidget);
 
     now = DateTime(2026, 12, 1, 0, 0, 1);
     await tester.pump(const Duration(seconds: 2));
     expect(identical(forestPainter(tester), firstDay), isTrue);
     expect(clock.value, greaterThanOrEqualTo(formedTime));
-    expect(find.text('2026.12.01 · 단말 날짜'), findsOneWidget);
 
     now = DateTime(2026, 12, 2);
     await tester.pump(const Duration(seconds: 31));
@@ -257,15 +248,19 @@ void main() {
     });
   }
 
-  testWidgets('date testing controls can be omitted from the normal screen',
+  testWidgets('the screen only shows playback controls without date testing UI',
       (tester) async {
     addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
     await tester.pumpWidget(
-      const MaterialApp(home: ParticleTreePage(showDateControls: false)),
+      const MaterialApp(home: ParticleTreePage()),
     );
     expect(find.byKey(const ValueKey('previous-date')), findsNothing);
     expect(find.byKey(const ValueKey('next-date')), findsNothing);
     expect(find.byKey(const ValueKey('device-date')), findsNothing);
+    expect(find.byKey(const ValueKey('scene-date-label')), findsNothing);
+    expect(find.byType(IconButton), findsNothing);
+    expect(find.text('다시 보기'), findsOneWidget);
+    expect(find.text('일시정지'), findsOneWidget);
   });
 
   for (final scenario in [

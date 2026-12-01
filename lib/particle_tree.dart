@@ -27,7 +27,7 @@ class ParticleTreePage extends StatefulWidget {
 class _ParticleTreePageState extends State<ParticleTreePage>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final _time = ValueNotifier<double>(0);
-  final _treeView = TransformationController();
+  final _sceneView = TransformationController();
   late final Ticker _ticker;
   late ParticleForestPainter _painter;
   late final SceneDateController _dates;
@@ -83,7 +83,7 @@ class _ParticleTreePageState extends State<ParticleTreePage>
     final birthday = _dates.isBirthday;
     if (birthday != _wasBirthday) {
       _wasBirthday = birthday;
-      _resetTreeView();
+      _resetSceneView();
       _time.value = _paused ? 3 : 0;
       _lastElapsed = null;
     }
@@ -118,12 +118,12 @@ class _ParticleTreePageState extends State<ParticleTreePage>
     _updatePlayback();
   }
 
-  void _resetTreeView() {
-    _treeView.value = Matrix4.identity();
+  void _resetSceneView() {
+    _sceneView.value = Matrix4.identity();
   }
 
   void _replay() {
-    _resetTreeView();
+    _resetSceneView();
     _time.value = 0;
     _lastElapsed = null;
     setState(() {
@@ -147,7 +147,7 @@ class _ParticleTreePageState extends State<ParticleTreePage>
     _dates.dispose();
     _ticker.dispose();
     _time.dispose();
-    _treeView.dispose();
+    _sceneView.dispose();
     super.dispose();
   }
 
@@ -175,30 +175,33 @@ class _ParticleTreePageState extends State<ParticleTreePage>
         body: Stack(
           fit: StackFit.expand,
           children: [
-            if (_dates.isBirthday)
-              BirthdayScene(time: _time)
-            else
-              Semantics(
-                image: true,
-                label: '눈 내리는 숲에서 입자가 세 그루의 트리로 모입니다',
-                hint: '두 손가락으로 확대·축소하고, 확대한 뒤 끌어서 이동합니다. '
-                    '두 번 탭하면 기본 크기로 돌아갑니다.',
-                onTap: _resetTreeView,
-                child: GestureDetector(
-                  onDoubleTap: _resetTreeView,
-                  child: InteractiveViewer(
-                    key: const ValueKey('forest-viewport'),
-                    transformationController: _treeView,
-                    minScale: 1,
-                    maxScale: 8,
-                    boundaryMargin: EdgeInsets.zero,
-                    trackpadScrollCausesScale: true,
-                    child: RepaintBoundary(
-                      child: CustomPaint(painter: _painter),
-                    ),
-                  ),
+            Semantics(
+              hint: '두 손가락으로 확대·축소하고, 확대한 뒤 끌어서 이동합니다. '
+                  '두 번 탭하면 기본 크기로 돌아갑니다.',
+              onTap: _resetSceneView,
+              child: GestureDetector(
+                onDoubleTap: _resetSceneView,
+                child: InteractiveViewer(
+                  key: ValueKey(_dates.isBirthday
+                      ? 'birthday-viewport'
+                      : 'forest-viewport'),
+                  transformationController: _sceneView,
+                  minScale: 1,
+                  maxScale: 8,
+                  boundaryMargin: EdgeInsets.zero,
+                  trackpadScrollCausesScale: true,
+                  child: _dates.isBirthday
+                      ? BirthdayScene(time: _time)
+                      : Semantics(
+                          image: true,
+                          label: '눈 내리는 숲에서 입자가 세 그루의 트리로 모입니다',
+                          child: RepaintBoundary(
+                            child: CustomPaint(painter: _painter),
+                          ),
+                        ),
                 ),
               ),
+            ),
             Positioned(
               left: 24,
               right: 24,

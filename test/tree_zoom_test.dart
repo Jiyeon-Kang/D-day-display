@@ -5,7 +5,7 @@ import 'package:d_day_display/particle_tree.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-final _viewport = find.byKey(const ValueKey('forest-viewport'));
+final _viewport = find.byType(InteractiveViewer);
 
 TransformationController _view(WidgetTester tester) =>
     tester.widget<InteractiveViewer>(_viewport).transformationController!;
@@ -14,6 +14,11 @@ ParticleForestPainter _forest(WidgetTester tester) => tester
     .widget<CustomPaint>(find.byWidgetPredicate((widget) =>
         widget is CustomPaint && widget.painter is ParticleForestPainter))
     .painter! as ParticleForestPainter;
+
+BirthdayCharacterPainter _birthday(WidgetTester tester) => tester
+    .widget<CustomPaint>(find.byWidgetPredicate((widget) =>
+        widget is CustomPaint && widget.painter is BirthdayCharacterPainter))
+    .painter! as BirthdayCharacterPainter;
 
 Future<void> _show(WidgetTester tester, {DateTime? date}) async {
   tester.view.devicePixelRatio = 1;
@@ -183,6 +188,56 @@ void main() {
     }
   });
 
+  for (final day in [5, 6]) {
+    testWidgets('December $day characters support zoom, pan, reset, and replay',
+        (tester) async {
+      await _show(tester, date: DateTime(2026, 12, day));
+      final view = _view(tester);
+      expect(
+          find.descendant(of: _viewport, matching: find.byType(BirthdayScene)),
+          findsOneWidget);
+      final birthdayState = tester.state(find.byType(BirthdayScene));
+      final header = tester.getRect(find.byType(ChristmasCountdown));
+      final replay =
+          tester.getRect(find.widgetWithText(OutlinedButton, '다시 보기'));
+      final time = _birthday(tester).time;
+      final pausedTime = time.value;
+
+      await _pinch(tester, start: 140, end: 10);
+      _expectHome(view);
+      await _pinch(tester);
+      expect(view.value.getMaxScaleOnAxis(), greaterThan(1.5));
+      final beforePan = view.toScene(tester.getCenter(_viewport));
+      await tester.drag(_viewport, const Offset(90, 100));
+      await tester.pumpAndSettle();
+      expect((view.toScene(tester.getCenter(_viewport)) - beforePan).distance,
+          greaterThan(10));
+      await _pinch(tester);
+      expect(view.value.getMaxScaleOnAxis(), closeTo(8, 0.001));
+      expect(tester.getRect(find.byType(ChristmasCountdown)), header);
+      expect(
+          tester.getRect(find.widgetWithText(OutlinedButton, '다시 보기')), replay);
+      expect(tester.state(find.byType(BirthdayScene)), same(birthdayState));
+      expect(time.value, pausedTime);
+
+      await tester.tapAt(tester.getCenter(_viewport));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(tester.getCenter(_viewport));
+      await tester.pumpAndSettle();
+      _expectHome(view);
+      expect(time.value, pausedTime);
+
+      await _pinch(tester);
+      await tester.tap(find.text('다시 보기'));
+      await tester.pump();
+      _expectHome(view);
+      expect(time.value, lessThan(0.05));
+      expect(find.text('일시정지'), findsOneWidget);
+      expect(tester.state(find.byType(BirthdayScene)), same(birthdayState));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('daily decorations retain zoom and birthday transitions reset it',
       (tester) async {
     await _show(tester, date: DateTime(2026, 12, 3));
@@ -199,7 +254,16 @@ void main() {
       home: ParticleTreePage(previewDate: DateTime(2026, 12, 5)),
     ));
     await tester.pump();
-    expect(_viewport, findsNothing);
+    _expectHome(_view(tester));
+    expect(find.byType(BirthdayScene), findsOneWidget);
+    await _pinch(tester);
+    final birthdayZoom = _view(tester).value.clone();
+
+    await tester.pumpWidget(MaterialApp(
+      home: ParticleTreePage(previewDate: DateTime(2026, 12, 6)),
+    ));
+    await tester.pump();
+    expect(_view(tester).value, birthdayZoom);
     expect(find.byType(BirthdayScene), findsOneWidget);
 
     await tester.pumpWidget(MaterialApp(

@@ -81,11 +81,13 @@ do not refresh an installed app. Rebuild and reinstall when checking fresh launc
 - Use an eye-level front view, keeping tree centers fixed while each tree rotates
   around its own trunk. Keep the enlarged scene inside iPhone 15 (393x852) bounds
   with room above the playback controls.
-- The forest supports pinch zoom from the original 1x framing up to 8x, with
-  bounded panning to inspect ornaments. Transform only the forest canvas, never
+- The forest and December 5–6 birthday characters support pinch zoom from the
+  original 1x framing up to 8x, with bounded panning to inspect ornaments or
+  character details. Transform only the scene canvas (including birthday hearts), never
   the countdown or playback controls. Preserve zoom on pause/resume, app lifecycle
   changes and ordinary calendar updates. Reset it on double-tap, replay, or a
-  forest/birthday scene transition. Birthday character scenes keep their layout.
+  forest/birthday scene transition. Preserve zoom from December 5 to 6. Both scene
+  types keep their original layout at 1x.
 - Replay must restart the current scene and particle lettering and resume playback,
   even if paused.
 - Repaint from the animation's Listenable instead of rebuilding the widget tree

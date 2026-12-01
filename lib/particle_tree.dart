@@ -28,6 +28,7 @@ class _ParticleTreePageState extends State<ParticleTreePage>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final _time = ValueNotifier<double>(0);
   final _sceneView = TransformationController();
+  final _sleighStartedAt = ValueNotifier<double?>(null);
   late final Ticker _ticker;
   late ParticleForestPainter _painter;
   late final SceneDateController _dates;
@@ -53,6 +54,8 @@ class _ParticleTreePageState extends State<ParticleTreePage>
     _painter = ParticleForestPainter(
       time: _time,
       season: TreeSeason.fromLocalDate(_dates.date),
+      sleighStartedAt: _sleighStartedAt,
+      onStarTap: _launchSleigh,
     );
     _wasBirthday = _dates.isBirthday;
     _dates.addListener(_onSceneDateChanged);
@@ -77,8 +80,14 @@ class _ParticleTreePageState extends State<ParticleTreePage>
   void _onSceneDateChanged() {
     if (!mounted) return;
     final season = TreeSeason.fromLocalDate(_dates.date);
+    if (!season.showStar) _sleighStartedAt.value = null;
     if (season != _painter.season) {
-      _painter = ParticleForestPainter(time: _time, season: season);
+      _painter = ParticleForestPainter(
+        time: _time,
+        season: season,
+        sleighStartedAt: _sleighStartedAt,
+        onStarTap: _launchSleigh,
+      );
     }
     final birthday = _dates.isBirthday;
     if (birthday != _wasBirthday) {
@@ -122,8 +131,32 @@ class _ParticleTreePageState extends State<ParticleTreePage>
     _sceneView.value = Matrix4.identity();
   }
 
+  void _onSceneTap(TapUpDetails details, Size size) {
+    if (_dates.isBirthday || !_painter.isStarReady) return;
+    final bounds = _painter.starBounds(size)!;
+    final minimumSize = 44 / _sceneView.value.getMaxScaleOnAxis();
+    final target = Rect.fromCenter(
+      center: bounds.center,
+      width: math.max(bounds.width, minimumSize),
+      height: math.max(bounds.height, minimumSize),
+    );
+    if (target.contains(_sceneView.toScene(details.localPosition))) {
+      _launchSleigh();
+    }
+  }
+
+  void _launchSleigh() {
+    if (_dates.isBirthday || !_painter.isStarReady) return;
+    _sleighStartedAt.value = _time.value;
+    if (_paused) {
+      setState(() => _paused = false);
+      _updatePlayback();
+    }
+  }
+
   void _replay() {
     _resetSceneView();
+    _sleighStartedAt.value = null;
     _time.value = 0;
     _lastElapsed = null;
     setState(() {
@@ -148,6 +181,7 @@ class _ParticleTreePageState extends State<ParticleTreePage>
     _ticker.dispose();
     _time.dispose();
     _sceneView.dispose();
+    _sleighStartedAt.dispose();
     super.dispose();
   }
 
@@ -179,28 +213,31 @@ class _ParticleTreePageState extends State<ParticleTreePage>
               hint: '두 손가락으로 확대·축소하고, 확대한 뒤 끌어서 이동합니다. '
                   '두 번 탭하면 기본 크기로 돌아갑니다.',
               onTap: _resetSceneView,
-              child: GestureDetector(
-                onDoubleTap: _resetSceneView,
-                child: InteractiveViewer(
-                  key: ValueKey(_dates.isBirthday
-                      ? 'birthday-viewport'
-                      : 'forest-viewport'),
-                  transformationController: _sceneView,
-                  minScale: 1,
-                  maxScale: 8,
-                  boundaryMargin: EdgeInsets.zero,
-                  trackpadScrollCausesScale: true,
-                  child: _dates.isBirthday
-                      ? BirthdayScene(time: _time)
-                      : Semantics(
-                          image: true,
-                          label: '눈 내리는 숲에서 입자가 세 그루의 트리로 모입니다',
-                          child: RepaintBoundary(
-                            child: CustomPaint(painter: _painter),
-                          ),
+              child: LayoutBuilder(
+                  builder: (context, constraints) => GestureDetector(
+                        onDoubleTap: _resetSceneView,
+                        onTapUp: (details) =>
+                            _onSceneTap(details, constraints.biggest),
+                        child: InteractiveViewer(
+                          key: ValueKey(_dates.isBirthday
+                              ? 'birthday-viewport'
+                              : 'forest-viewport'),
+                          transformationController: _sceneView,
+                          minScale: 1,
+                          maxScale: 8,
+                          boundaryMargin: EdgeInsets.zero,
+                          trackpadScrollCausesScale: true,
+                          child: _dates.isBirthday
+                              ? BirthdayScene(time: _time)
+                              : Semantics(
+                                  image: true,
+                                  label: '눈 내리는 숲에서 입자가 세 그루의 트리로 모입니다',
+                                  child: RepaintBoundary(
+                                    child: CustomPaint(painter: _painter),
+                                  ),
+                                ),
                         ),
-                ),
-              ),
+                      )),
             ),
             Positioned(
               left: 24,

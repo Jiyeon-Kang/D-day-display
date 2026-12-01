@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
 import 'christmas_ornament.dart';
+import 'santa_sleigh.dart';
 import 'tree_season.dart';
 
 const _centerTreeColor = Color(0xff99eedd);
@@ -40,15 +41,23 @@ class ParticleForestPainter extends CustomPainter {
   ParticleForestPainter({
     required this.time,
     this.season = const TreeSeason(),
+    this.sleighStartedAt,
+    this.onStarTap,
   })  : _particles = _makeParticles(),
         _ornaments = _makeOrnaments(),
         _paints = (season.useClassicColors ? _classicColors : _colors)
             .map((color) => Paint()..color = color)
             .toList(),
-        super(repaint: time);
+        super(
+            repaint: sleighStartedAt == null
+                ? time
+                : Listenable.merge([time, sleighStartedAt]));
 
   final ValueListenable<double> time;
   final TreeSeason season;
+  final ValueListenable<double?>? sleighStartedAt;
+  final VoidCallback? onStarTap;
+  final _sleigh = SantaSleighPainter();
   final List<_Particle> _particles;
   final List<_Ornament> _ornaments;
   final List<Paint> _paints;
@@ -71,18 +80,62 @@ class ParticleForestPainter extends CustomPainter {
     ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
   final _snowPaint = Paint()..color = const Color(0x73b9d6e5);
 
+  bool get isStarReady =>
+      season.showStar && time.value >= _formationDuration + 0.65;
+
+  double _scaleFor(Size size) =>
+      math.min(size.width * 1.14, size.height * 0.56) *
+      (season.ornamentCount > 0 ? 0.94 : 1);
+
+  /// Formed star geometry, shared by painting, touch and accessibility.
+  Rect? starBounds(Size size) {
+    if (!season.showStar || size.isEmpty) return null;
+    final scale = _scaleFor(size);
+    final radius = 12.0 * math.min(1.2, scale / (393 * 1.14));
+    return Rect.fromCircle(
+        center:
+            Offset(size.width / 2, size.height * 0.76 - scale - radius * 0.85),
+        radius: radius);
+  }
+
+  @override
+  SemanticsBuilderCallback? get semanticsBuilder => onStarTap == null
+      ? null
+      : (size) {
+          final bounds = starBounds(size);
+          return [
+            if (bounds != null)
+              CustomPainterSemantics(
+                  rect: Rect.fromCenter(
+                      center: bounds.center, width: 44, height: 44),
+                  properties: SemanticsProperties(
+                      button: true,
+                      textDirection: TextDirection.ltr,
+                      label: '별: 산타와 루돌프 썰매 보기',
+                      onTap: onStarTap)),
+          ];
+        };
+
+  @override
+  bool shouldRebuildSemantics(covariant ParticleForestPainter oldDelegate) =>
+      oldDelegate.season.showStar != season.showStar ||
+      oldDelegate.onStarTap != onStarTap;
+
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
 
     final t = time.value;
     _drawSnow(canvas, size, t);
+    final startedAt = sleighStartedAt?.value;
+    if (season.showStar && startedAt != null) {
+      _sleigh.paint(canvas, size, t - startedAt);
+    }
 
     final paths = List.generate(_colors.length, (_) => Path());
     // Reserve the same topper space throughout the decorating season, so
     // existing ornaments keep their positions when the date changes.
-    final scale = math.min(size.width * 1.14, size.height * 0.56) *
-        (season.ornamentCount > 0 ? 0.94 : 1);
+    final scale = _scaleFor(size);
     final baseY = size.height * 0.76;
     final angle = t * 0.27;
     final cos = math.cos(angle);
@@ -190,16 +243,16 @@ class ParticleForestPainter extends CustomPainter {
       }
     }
     if (season.showStar) {
-      final star = _starPath(size, t, scale, baseY, screenScale);
+      final star = _starPath(size, t, screenScale);
       canvas.drawPath(star, _starGlow);
       canvas.drawPath(star, _starPaint);
     }
   }
 
-  Path _starPath(
-      Size size, double t, double scale, double baseY, double screenScale) {
-    final radius = 12.0 * screenScale;
-    final center = Offset(size.width / 2, baseY - scale - radius * 0.85);
+  Path _starPath(Size size, double t, double screenScale) {
+    final bounds = starBounds(size)!;
+    final radius = bounds.width / 2;
+    final center = bounds.center;
     final vertices = List.generate(10, (i) {
       final angle = -math.pi / 2 + i * math.pi / 5;
       return Offset(math.cos(angle), math.sin(angle)) *
@@ -249,7 +302,9 @@ class ParticleForestPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant ParticleForestPainter oldDelegate) {
-    return oldDelegate.time != time || oldDelegate.season != season;
+    return oldDelegate.time != time ||
+        oldDelegate.season != season ||
+        oldDelegate.sleighStartedAt != sleighStartedAt;
   }
 }
 

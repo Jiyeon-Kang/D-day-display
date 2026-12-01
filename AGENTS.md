@@ -9,6 +9,7 @@ and cross-platform behavior in mind.
 - `lib/tree_season.dart`: local-date ornament progression, tree palette, and Christmas star policy.
 - `lib/christmas_season_day.dart`: shared display phase clamped to the fixed 2026 event window.
 - `lib/christmas_ornament.dart`: code-native dot sprites and palette for five Christmas ornament designs.
+- `lib/santa_sleigh.dart`: dotted Santa and Rudolph flight behind the forest, triggered by the topper star.
 - `lib/seasonal_app_identity.dart`: actual-date icon phase and countdown caption for the fixed event.
 - `lib/seasonal_app_icon_controller.dart`: iOS icon synchronization on foreground dates and app resume.
 - `lib/birthday_scene.dart`, `lib/particle_character.dart`: birthday image sampling and particle rendering.
@@ -88,6 +89,15 @@ do not refresh an installed app. Rebuild and reinstall when checking fresh launc
   changes and ordinary calendar updates. Reset it on double-tap, replay, or a
   forest/birthday scene transition. Preserve zoom from December 5 to 6. Both scene
   types keep their original layout at 1x.
+- On Christmas Day and every retained date thereafter, tapping the formed topper
+  star starts one eight-second dotted Santa/Rudolph sleigh flight behind the tree
+  paths and ornaments. Enter and exit outside the canvas; never loop automatically.
+  A new tap restarts a single flight. Share star geometry across paint, touch and
+  accessibility, allowing a 44-point touch target and transformed coordinates at
+  every zoom/pan. Do not trigger from other taps, a double-tap reset, or an unformed
+  or absent star. Keep tree formation time and framing on launch; resume playback
+  if paused. Use the scene clock for flight, pause and lifecycle. Replay or leaving
+  the final Christmas scene clears the flight; retained-date changes preserve it.
 - Replay must restart the current scene and particle lettering and resume playback,
   even if paused.
 - Repaint from the animation's Listenable instead of rebuilding the widget tree
